@@ -1,0 +1,2737 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Financeiro - Grupo Conquista & Metha</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ESTILOS GLOBAIS */
+        :root {
+            --cor-principal: #003366;
+            --cor-destaque: #FFD700;
+            --cor-fundo: #FFFFFF;
+            --cor-fundo-secundario: #F5F5F5;
+            --cor-sucesso: #28A745;
+            --cor-alerta: #FFC107;
+            --cor-erro: #DC3545;
+            --cor-info: #17A2B8;
+            --cor-texto: #333333;
+            --cor-texto-claro: #666666;
+            --cor-borda: #DDDDDD;
+            --border-radius: 8px;
+            --sombra-leve: 0 2px 4px rgba(0, 0, 0, 0.1);
+            --sombra-media: 0 4px 8px rgba(0, 0, 0, 0.15);
+            --transicao: all 0.3s ease;
+            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family);
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--cor-texto);
+            background-color: var(--cor-fundo-secundario);
+        }
+
+        /* LOADING SCREEN */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, var(--cor-principal) 0%, #004080 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease;
+        }
+
+        .loading-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loading-content {
+            text-align: center;
+            color: white;
+        }
+
+        .logo-animation {
+            width: 100px;
+            height: 100px;
+            background: white;
+            color: var(--cor-principal);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            font-weight: bold;
+            margin: 0 auto 20px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .loading-bar {
+            width: 200px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 2px;
+            margin: 20px auto;
+            overflow: hidden;
+        }
+
+        .loading-progress {
+            height: 100%;
+            background: var(--cor-destaque);
+            width: 0;
+            border-radius: 2px;
+            animation: loading 2s ease-in-out infinite;
+        }
+
+        @keyframes loading {
+            0% { width: 0; }
+            50% { width: 100%; }
+            100% { width: 0; }
+        }
+
+        /* HEADER */
+        .header {
+            background-color: var(--cor-fundo);
+            box-shadow: var(--sombra-leve);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            height: 70px;
+            border-bottom: 2px solid var(--cor-destaque);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            height: 100%;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .menu-toggle {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: var(--cor-principal);
+            cursor: pointer;
+            padding: 8px;
+            border-radius: var(--border-radius);
+            transition: var(--transicao);
+        }
+
+        .menu-toggle:hover {
+            background-color: var(--cor-fundo-secundario);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, var(--cor-principal), #004080);
+            color: var(--cor-destaque);
+            border-radius: var(--border-radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 20px;
+            box-shadow: var(--sombra-leve);
+        }
+
+        .logo-text h1 {
+            font-size: 18px;
+            color: var(--cor-principal);
+            font-weight: 700;
+            margin: 0;
+            line-height: 1.2;
+        }
+
+        .logo-text span {
+            font-size: 12px;
+            color: var(--cor-texto-claro);
+            display: block;
+        }
+
+        .user-section {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .empresa-selector select {
+            padding: 8px 12px;
+            border: 1px solid var(--cor-borda);
+            border-radius: var(--border-radius);
+            background-color: var(--cor-fundo);
+            color: var(--cor-texto);
+            cursor: pointer;
+            font-size: 13px;
+            transition: var(--transicao);
+            min-width: 180px;
+        }
+
+        .notification-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: var(--cor-texto-claro);
+            cursor: pointer;
+            padding: 8px;
+            border-radius: var(--border-radius);
+            transition: var(--transicao);
+            position: relative;
+        }
+
+        .notification-btn:hover {
+            background-color: var(--cor-fundo-secundario);
+            color: var(--cor-principal);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: var(--cor-erro);
+            color: white;
+            font-size: 10px;
+            font-weight: bold;
+            padding: 2px 5px;
+            border-radius: 10px;
+            min-width: 16px;
+            text-align: center;
+            display: none;
+        }
+
+        .notification-badge.active {
+            display: block;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: var(--border-radius);
+            transition: var(--transicao);
+        }
+
+        .user-profile:hover {
+            background-color: var(--cor-fundo-secundario);
+        }
+
+        .user-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--cor-principal);
+            color: var(--cor-destaque);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: var(--cor-texto);
+            font-size: 13px;
+        }
+
+        .user-role {
+            font-size: 11px;
+            color: var(--cor-texto-claro);
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 70px;
+            bottom: 0;
+            width: 250px;
+            background-color: var(--cor-fundo);
+            box-shadow: var(--sombra-media);
+            z-index: 999;
+            transition: transform 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .sidebar.sidebar-hidden {
+            transform: translateX(-100%);
+        }
+
+        .nav-menu {
+            padding: 20px 0;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: var(--cor-texto);
+            text-decoration: none;
+            transition: var(--transicao);
+            border-left: 3px solid transparent;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .nav-item:hover {
+            background-color: var(--cor-fundo-secundario);
+            border-left-color: var(--cor-destaque);
+        }
+
+        .nav-item.active {
+            background-color: var(--cor-fundo-secundario);
+            border-left-color: var(--cor-principal);
+            color: var(--cor-principal);
+            font-weight: 600;
+        }
+
+        .nav-item i {
+            width: 20px;
+            margin-right: 12px;
+            font-size: 16px;
+        }
+
+        .nav-badge {
+            background: var(--cor-texto-claro);
+            color: white;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 10px;
+            margin-left: auto;
+            display: none;
+        }
+
+        .nav-badge.active {
+            display: block;
+        }
+
+        .nav-badge.danger {
+            background: var(--cor-erro);
+        }
+
+        .nav-badge.success {
+            background: var(--cor-sucesso);
+        }
+
+        .nav-badge.warning {
+            background: var(--cor-alerta);
+            color: var(--cor-texto);
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            margin-left: 250px;
+            margin-top: 70px;
+            padding: 20px;
+            transition: margin-left 0.3s ease;
+            min-height: calc(100vh - 70px);
+        }
+
+        .main-content.full-width {
+            margin-left: 0;
+        }
+
+        /* CONTENT SECTIONS */
+        .content-section {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { 
+                opacity: 0; 
+                transform: translateY(10px); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0); 
+            }
+        }
+
+        /* SECTION HEADER */
+        .section-header {
+            background-color: var(--cor-fundo);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            margin-bottom: 20px;
+            box-shadow: var(--sombra-leve);
+        }
+
+        .section-header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .section-title {
+            font-size: 24px;
+            color: var(--cor-principal);
+            margin-bottom: 5px;
+        }
+
+        .section-subtitle {
+            color: var(--cor-texto-claro);
+            font-size: 14px;
+        }
+
+        .section-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        /* BUTTONS */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: var(--border-radius);
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transicao);
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--sombra-media);
+        }
+
+        .btn-primary {
+            background-color: var(--cor-principal);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #004080;
+        }
+
+        .btn-secondary {
+            background-color: var(--cor-texto-claro);
+            color: white;
+        }
+
+        .btn-success {
+            background-color: var(--cor-sucesso);
+            color: white;
+        }
+
+        .btn-danger {
+            background-color: var(--cor-erro);
+            color: white;
+        }
+
+        .btn-warning {
+            background-color: var(--cor-alerta);
+            color: var(--cor-texto);
+        }
+
+        /* DASHBOARD */
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .kpi-card {
+            background-color: var(--cor-fundo);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: var(--sombra-leve);
+            display: flex;
+            gap: 15px;
+            transition: var(--transicao);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--cor-principal), var(--cor-destaque));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.3s ease;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--sombra-media);
+        }
+
+        .kpi-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .kpi-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: var(--border-radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+        }
+
+        .kpi-icon.success {
+            background: linear-gradient(135deg, var(--cor-sucesso), #22943d);
+        }
+
+        .kpi-icon.danger {
+            background: linear-gradient(135deg, var(--cor-erro), #c82333);
+        }
+
+        .kpi-icon.primary {
+            background: linear-gradient(135deg, var(--cor-principal), #004080);
+        }
+
+        .kpi-icon.warning {
+            background: linear-gradient(135deg, var(--cor-alerta), #e0a800);
+        }
+
+        .kpi-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .kpi-content h3 {
+            font-size: 13px;
+            color: var(--cor-texto-claro);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 500;
+        }
+
+        .kpi-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--cor-texto);
+            line-height: 1;
+            margin-bottom: 5px;
+            transition: var(--transicao);
+        }
+
+        .kpi-card:hover .kpi-value {
+            color: var(--cor-principal);
+        }
+
+        .kpi-trend {
+            font-size: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            margin-top: 5px;
+            padding: 3px 8px;
+            border-radius: 12px;
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+
+        .kpi-trend.up {
+            color: var(--cor-sucesso);
+            background-color: rgba(40, 167, 69, 0.1);
+        }
+
+        .kpi-trend.down {
+            color: var(--cor-erro);
+            background-color: rgba(220, 53, 69, 0.1);
+        }
+
+        .kpi-subtitle {
+            font-size: 11px;
+            color: var(--cor-texto-claro);
+            margin-top: 5px;
+            opacity: 0.8;
+        }
+
+        /* WIDGETS */
+        .widgets-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .widget-card {
+            background-color: var(--cor-fundo);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: var(--sombra-leve);
+            transition: var(--transicao);
+        }
+
+        .widget-card:hover {
+            box-shadow: var(--sombra-media);
+        }
+
+        .widget-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--cor-fundo-secundario);
+        }
+
+        .widget-header h3 {
+            font-size: 16px;
+            color: var(--cor-texto);
+            font-weight: 600;
+        }
+
+        .widget-header a {
+            color: var(--cor-principal);
+            text-decoration: none;
+            font-size: 13px;
+            transition: var(--transicao);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .widget-header a:hover {
+            color: #004080;
+        }
+
+        /* TRANSAÇÕES */
+        .transactions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .transaction-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background-color: var(--cor-fundo-secundario);
+            border-radius: var(--border-radius);
+            transition: var(--transicao);
+            cursor: pointer;
+        }
+
+        .transaction-item:hover {
+            background-color: #e8e8e8;
+            transform: translateX(5px);
+        }
+
+        .transaction-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: white;
+        }
+
+        .transaction-icon.receita {
+            background: linear-gradient(135deg, var(--cor-sucesso), #22943d);
+        }
+
+        .transaction-icon.despesa {
+            background: linear-gradient(135deg, var(--cor-erro), #c82333);
+        }
+
+        .transaction-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .transaction-desc {
+            font-weight: 500;
+            color: var(--cor-texto);
+            font-size: 14px;
+            margin-bottom: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .transaction-date {
+            font-size: 12px;
+            color: var(--cor-texto-claro);
+        }
+
+        .transaction-amount {
+            font-weight: 600;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .transaction-amount.receita {
+            color: var(--cor-sucesso);
+        }
+
+        .transaction-amount.despesa {
+            color: var(--cor-erro);
+        }
+
+        /* ALERTAS */
+        .alerts-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .alert-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px;
+            background-color: var(--cor-fundo-secundario);
+            border-radius: var(--border-radius);
+            transition: var(--transicao);
+            cursor: pointer;
+            position: relative;
+            border-left: 3px solid transparent;
+        }
+
+        .alert-item:hover {
+            background-color: #e8e8e8;
+        }
+
+        .alert-item.danger {
+            border-left-color: var(--cor-erro);
+            background-color: rgba(220, 53, 69, 0.05);
+        }
+
+        .alert-item.warning {
+            border-left-color: var(--cor-alerta);
+            background-color: rgba(255, 193, 7, 0.05);
+        }
+
+        .alert-item.info {
+            border-left-color: var(--cor-info);
+            background-color: rgba(23, 162, 184, 0.05);
+        }
+
+        .alert-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .alert-item.danger .alert-icon {
+            background-color: var(--cor-erro);
+            color: white;
+        }
+
+        .alert-item.warning .alert-icon {
+            background-color: var(--cor-alerta);
+            color: var(--cor-texto);
+        }
+
+        .alert-item.info .alert-icon {
+            background-color: var(--cor-info);
+            color: white;
+        }
+
+        .alert-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .alert-title {
+            font-weight: 600;
+            color: var(--cor-texto);
+            font-size: 14px;
+            margin-bottom: 2px;
+        }
+
+        .alert-message {
+            font-size: 12px;
+            color: var(--cor-texto-claro);
+        }
+
+        /* CALCULADORA DE CESTAS */
+        .calculadora-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .calc-section {
+            background-color: var(--cor-fundo);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--sombra-leve);
+            display: flex;
+            flex-direction: column;
+            height: fit-content;
+            transition: var(--transicao);
+        }
+
+        .calc-section:hover {
+            box-shadow: var(--sombra-media);
+        }
+
+        .calc-section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--cor-fundo-secundario);
+        }
+
+        .calc-section-header h3 {
+            color: var(--cor-principal);
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            background-color: var(--cor-fundo-secundario);
+            border-radius: var(--border-radius);
+            padding: 6px 12px;
+            transition: var(--transicao);
+        }
+
+        .search-box:focus-within {
+            box-shadow: 0 0 0 2px rgba(255, 215, 0, 0.3);
+            background-color: white;
+        }
+
+        .search-box i {
+            color: var(--cor-texto-claro);
+            margin-right: 8px;
+        }
+
+        .search-box input {
+            border: none;
+            background: none;
+            outline: none;
+            color: var(--cor-texto);
+            width: 150px;
+            font-size: 13px;
+        }
+
+        .produtos-lista {
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .produto-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            margin-bottom: 8px;
+            background-color: var(--cor-fundo-secundario);
+            border-radius: var(--border-radius);
+            transition: var(--transicao);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .produto-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 3px;
+            background: var(--cor-destaque);
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+        }
+
+        .produto-item:hover {
+            background-color: #e8e8e8;
+            transform: translateX(5px);
+        }
+
+        .produto-item:hover::before {
+            transform: scaleY(1);
+        }
+
+        .produto-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .produto-nome {
+            font-weight: 600;
+            color: var(--cor-texto);
+            font-size: 14px;
+            margin-bottom: 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .produto-marca {
+            font-size: 12px;
+            color: var(--cor-texto-claro);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .produto-marca::before {
+            content: '▪';
+            color: var(--cor-destaque);
+        }
+
+        .produto-preco {
+            color: var(--cor-sucesso);
+            font-weight: 600;
+            margin-right: 10px;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .btn-adicionar {
+            padding: 6px 12px;
+            background: linear-gradient(135deg, var(--cor-principal), #004080);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transicao);
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-adicionar:hover {
+            background: linear-gradient(135deg, #004080, var(--cor-principal));
+            transform: scale(1.05);
+            box-shadow: var(--sombra-leve);
+        }
+
+        .produto-selecionado {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #f0f8ff, #e8f4fd);
+            border-radius: var(--border-radius);
+            border: 1px solid var(--cor-principal);
+            position: relative;
+            animation: slideInRight 0.3s ease;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .quantidade-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .quantidade-input {
+            width: 60px;
+            padding: 6px;
+            text-align: center;
+            border: 1px solid var(--cor-borda);
+            border-radius: 4px;
+            font-weight: 600;
+            transition: var(--transicao);
+        }
+
+        .quantidade-input:focus {
+            border-color: var(--cor-principal);
+            box-shadow: 0 0 0 2px rgba(0, 51, 102, 0.1);
+        }
+
+        .btn-remover {
+            padding: 6px 10px;
+            background-color: var(--cor-erro);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: var(--transicao);
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .btn-remover:hover {
+            background-color: #c82333;
+            transform: scale(1.05);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--cor-texto-claro);
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            color: var(--cor-borda);
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .calc-fields {
+            margin-bottom: 20px;
+        }
+
+        .calc-field {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding: 10px 12px;
+            background-color: var(--cor-fundo-secundario);
+            border-radius: 4px;
+            transition: var(--transicao);
+        }
+
+        .calc-field:hover {
+            background-color: #e8e8e8;
+        }
+
+        .calc-field label {
+            font-weight: 500;
+            color: var(--cor-texto);
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .calc-field input {
+            width: 80px;
+            padding: 5px 8px;
+            border: 1px solid var(--cor-borda);
+            border-radius: 4px;
+            text-align: right;
+            font-weight: 600;
+            transition: var(--transicao);
+        }
+
+        .calc-field input:focus {
+            outline: none;
+            border-color: var(--cor-principal);
+            box-shadow: 0 0 0 2px rgba(0, 51, 102, 0.1);
+        }
+
+        .calc-field .value {
+            font-weight: 600;
+            color: var(--cor-principal);
+            font-size: 14px;
+        }
+
+        .calc-field.editable {
+            background: linear-gradient(to right, var(--cor-fundo-secundario), #f0f8ff);
+            border: 1px solid transparent;
+        }
+
+        .calc-field.editable:hover {
+            border-color: var(--cor-principal);
+        }
+
+        .calc-separator {
+            height: 2px;
+            background: linear-gradient(to right, transparent, var(--cor-borda), transparent);
+            margin: 20px 0;
+        }
+
+        .calc-field.total {
+            background: linear-gradient(135deg, #e8f4f8, #f0f8ff);
+            border: 2px solid var(--cor-principal);
+            padding: 12px 15px;
+        }
+
+        .calc-field.total label {
+            font-size: 14px;
+            color: var(--cor-principal);
+        }
+
+        .calc-field.total .value {
+            font-size: 16px;
+            color: var(--cor-principal);
+        }
+
+        .resultado-final {
+            margin-top: 20px;
+            padding: 25px;
+            background: linear-gradient(135deg, var(--cor-principal) 0%, #004080 100%);
+            color: white;
+            border-radius: var(--border-radius);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--sombra-media);
+        }
+
+        .resultado-final p {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .preco-venda {
+            font-size: 42px;
+            font-weight: bold;
+            color: var(--cor-destaque);
+            margin: 15px 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            animation: pulse 2s infinite;
+        }
+
+        .resultado-detalhes {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .resultado-detalhes div {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .resultado-detalhes span {
+            font-size: 12px;
+            opacity: 0.8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .resultado-detalhes strong {
+            font-size: 18px;
+            color: white;
+            font-weight: 600;
+        }
+
+        .calc-actions {
+            display: grid;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .calc-actions .btn {
+            width: 100%;
+            padding: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: var(--transicao);
+        }
+
+        .calc-actions .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--sombra-media);
+        }
+
+        /* TABS */
+        .tabs {
+            display: flex;
+            gap: 5px;
+            background-color: var(--cor-fundo);
+            padding: 10px;
+            border-radius: var(--border-radius);
+            margin-bottom: 20px;
+            box-shadow: var(--sombra-leve);
+        }
+
+        .tab-button {
+            padding: 10px 20px;
+            background: none;
+            border: none;
+            color: var(--cor-texto-claro);
+            cursor: pointer;
+            border-radius: var(--border-radius);
+            transition: var(--transicao);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab-button:hover {
+            background-color: var(--cor-fundo-secundario);
+        }
+
+        .tab-button.active {
+            background: linear-gradient(135deg, var(--cor-principal), #004080);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        /* MODALS */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            position: relative;
+            background-color: var(--cor-fundo);
+            border-radius: 12px;
+            padding: 0;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow: hidden;
+            box-shadow: var(--sombra-media);
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { 
+                transform: translateY(-20px) scale(0.95); 
+                opacity: 0; 
+            }
+            to { 
+                transform: translateY(0) scale(1); 
+                opacity: 1; 
+            }
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--cor-borda);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            font-size: 20px;
+            color: var(--cor-principal);
+            margin: 0;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: var(--cor-texto-claro);
+            cursor: pointer;
+            padding: 5px;
+            border-radius: var(--border-radius);
+            transition: var(--transicao);
+        }
+
+        .modal-close:hover {
+            background-color: var(--cor-fundo-secundario);
+            color: var(--cor-erro);
+        }
+
+        .modal-body {
+            padding: 20px;
+            overflow-y: auto;
+            max-height: calc(90vh - 140px);
+        }
+
+        .modal-footer {
+            padding: 15px 20px;
+            border-top: 1px solid var(--cor-borda);
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            background-color: var(--cor-fundo-secundario);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: var(--cor-texto);
+            font-size: 13px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--cor-borda);
+            border-radius: var(--border-radius);
+            font-size: 14px;
+            transition: var(--transicao);
+            background-color: var(--cor-fundo);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--cor-principal);
+            box-shadow: 0 0 0 3px rgba(0, 51, 102, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        /* TOAST NOTIFICATIONS */
+        #toastContainer {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 3000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            padding: 15px 20px;
+            background-color: var(--cor-sucesso);
+            color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--sombra-media);
+            animation: slideUp 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 250px;
+        }
+
+        @keyframes slideUp {
+            from { 
+                transform: translateY(100px); 
+                opacity: 0; 
+            }
+            to { 
+                transform: translateY(0); 
+                opacity: 1; 
+            }
+        }
+
+        .toast.error {
+            background-color: var(--cor-erro);
+        }
+
+        .toast.warning {
+            background-color: var(--cor-alerta);
+            color: var(--cor-texto);
+        }
+
+        .toast.info {
+            background-color: var(--cor-info);
+        }
+
+        /* RESPONSIVO */
+        @media screen and (max-width: 768px) {
+            .header {
+                height: 60px;
+            }
+
+            .header-content {
+                padding: 0 10px;
+            }
+
+            .logo-text {
+                display: none;
+            }
+
+            .empresa-selector {
+                display: none;
+            }
+
+            .user-info {
+                display: none;
+            }
+
+            .sidebar {
+                position: fixed;
+                left: 0;
+                top: 60px;
+                bottom: 0;
+                width: 100%;
+                transform: translateX(-100%);
+                z-index: 1001;
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+                margin-top: 60px;
+                padding: 15px;
+            }
+
+            .kpi-row {
+                grid-template-columns: 1fr;
+            }
+
+            .calculadora-container {
+                grid-template-columns: 1fr;
+            }
+
+            .widgets-row {
+                grid-template-columns: 1fr;
+            }
+
+            .section-header-content {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+
+            .section-actions {
+                width: 100%;
+                flex-direction: column;
+            }
+
+            .section-actions .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .modal-content {
+                width: 95%;
+                max-width: none;
+                margin: 10px;
+            }
+
+            .tabs {
+                overflow-x: auto;
+                padding: 10px 5px;
+            }
+
+            .tab-button {
+                white-space: nowrap;
+            }
+
+            .resultado-detalhes {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* UTILITY CLASSES */
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+        .text-muted { color: var(--cor-texto-claro); }
+        .text-danger { color: var(--cor-erro); }
+        .text-success { color: var(--cor-sucesso); }
+        .text-warning { color: var(--cor-alerta); }
+        .text-primary { color: var(--cor-principal); }
+
+        .d-none { display: none; }
+        .d-block { display: block; }
+        .d-flex { display: flex; }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loading-content">
+            <div class="logo-animation">GC</div>
+            <h2>Grupo Conquista & Metha</h2>
+            <div class="loading-bar">
+                <div class="loading-progress"></div>
+            </div>
+            <p>Carregando sistema...</p>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo-section">
+                <button class="menu-toggle" id="menuToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="logo">
+                    <div class="logo-icon">GC</div>
+                    <div class="logo-text">
+                        <h1>Grupo Conquista & Metha</h1>
+                        <span>Sistema Financeiro Integrado</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="user-section">
+                <div class="empresa-selector">
+                    <select id="empresaSelect">
+                        <option value="">Todas as Empresas</option>
+                        <option value="1">CONFIDENCE</option>
+                        <option value="2">CONQUISTA CESTAS BÁSICAS</option>
+                        <option value="3">CONQUISTA DISTRIBUIDORA</option>
+                        <option value="4">MC MEIRELES</option>
+                        <option value="5">MEIRILO</option>
+                        <option value="6">METHA ALIMENTOS</option>
+                    </select>
+                </div>
+                
+                <div class="notifications-icon">
+                    <button class="notification-btn" id="notificationBtn">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge" id="notificationBadge">3</span>
+                    </button>
+                </div>
+                
+                <div class="user-profile" id="userProfile">
+                    <div class="user-icon">PS</div>
+                    <div class="user-info">
+                        <span class="user-name">Sr. Paulo Silas</span>
+                        <span class="user-role">Diretor</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar">
+        <div class="nav-menu">
+            <a class="nav-item active" data-section="dashboard">
+                <i class="fas fa-chart-line"></i>
+                <span>Dashboard</span>
+            </a>
+            
+            <a class="nav-item" data-section="cestas">
+                <i class="fas fa-shopping-basket"></i>
+                <span>Cestas Básicas</span>
+            </a>
+            
+            <a class="nav-item" data-section="empresas">
+                <i class="fas fa-building"></i>
+                <span>Empresas do Grupo</span>
+            </a>
+            
+            <a class="nav-item" data-section="contas-pagar">
+                <i class="fas fa-file-invoice-dollar"></i>
+                <span>Contas a Pagar</span>
+                <span class="nav-badge danger active" id="contasPagarBadge">5</span>
+            </a>
+            
+            <a class="nav-item" data-section="contas-receber">
+                <i class="fas fa-hand-holding-usd"></i>
+                <span>Contas a Receber</span>
+                <span class="nav-badge success active" id="contasReceberBadge">12</span>
+            </a>
+            
+            <a class="nav-item" data-section="relatorios">
+                <i class="fas fa-file-alt"></i>
+                <span>Relatórios</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content" id="mainContent">
+        
+        <!-- Dashboard Section -->
+        <section class="content-section active" id="dashboard">
+            <div class="section-header">
+                <div class="section-header-content">
+                    <div>
+                        <h2 class="section-title">Dashboard Executivo</h2>
+                        <p class="section-subtitle">Visão geral do desempenho financeiro do grupo</p>
+                    </div>
+                    <div class="section-actions">
+                        <button class="btn btn-primary" onclick="atualizarDashboard()">
+                            <i class="fas fa-sync"></i> Atualizar
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- KPI Cards -->
+            <div class="kpi-row">
+                <div class="kpi-card">
+                    <div class="kpi-icon success">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="kpi-content">
+                        <h3>Receita Total</h3>
+                        <p class="kpi-value" id="kpiReceita">R$ 485.750,00</p>
+                        <span class="kpi-trend up">
+                            <i class="fas fa-arrow-up"></i> 12%
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="kpi-card">
+                    <div class="kpi-icon danger">
+                        <i class="fas fa-shopping-cart"></i>
+                    </div>
+                    <div class="kpi-content">
+                        <h3>Despesas Total</h3>
+                        <p class="kpi-value" id="kpiDespesas">R$ 328.420,00</p>
+                        <span class="kpi-trend down">
+                            <i class="fas fa-arrow-down"></i> 5%
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="kpi-card">
+                    <div class="kpi-icon primary">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <div class="kpi-content">
+                        <h3>Lucro Líquido</h3>
+                        <p class="kpi-value" id="kpiLucro">R$ 157.330,00</p>
+                        <span class="kpi-trend up">
+                            <i class="fas fa-arrow-up"></i> 18%
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="kpi-card">
+                    <div class="kpi-icon warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="kpi-content">
+                        <h3>Contas a Vencer</h3>
+                        <p class="kpi-value" id="kpiVencer">8</p>
+                        <span class="kpi-subtitle">Próximos 7 dias</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Widgets -->
+            <div class="widgets-row">
+                <div class="widget-card">
+                    <div class="widget-header">
+                        <h3>Últimas Transações</h3>
+                        <a href="#" onclick="navegarPara('fluxo-caixa')">Ver todas <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                    <div class="transactions-list" id="ultimasTransacoes">
+                        <div class="transaction-item">
+                            <div class="transaction-icon receita">
+                                <i class="fas fa-arrow-up"></i>
+                            </div>
+                            <div class="transaction-info">
+                                <div class="transaction-desc">Venda Cesta Básica - Cliente ABC</div>
+                                <div class="transaction-date">Hoje, 14:30</div>
+                            </div>
+                            <div class="transaction-amount receita">
+                                + R$ 1.250,00
+                            </div>
+                        </div>
+                        
+                        <div class="transaction-item">
+                            <div class="transaction-icon despesa">
+                                <i class="fas fa-arrow-down"></i>
+                            </div>
+                            <div class="transaction-info">
+                                <div class="transaction-desc">Fornecedor Alimentos XYZ</div>
+                                <div class="transaction-date">Hoje, 10:15</div>
+                            </div>
+                            <div class="transaction-amount despesa">
+                                - R$ 850,00
+                            </div>
+                        </div>
+                        
+                        <div class="transaction-item">
+                            <div class="transaction-icon receita">
+                                <i class="fas fa-arrow-up"></i>
+                            </div>
+                            <div class="transaction-info">
+                                <div class="transaction-desc">Venda Cestas Premium - Empresa DEF</div>
+                                <div class="transaction-date">Ontem, 16:45</div>
+                            </div>
+                            <div class="transaction-amount receita">
+                                + R$ 3.200,00
+                            </div>
+                        </div>
+                        
+                        <div class="transaction-item">
+                            <div class="transaction-icon despesa">
+                                <i class="fas fa-arrow-down"></i>
+                            </div>
+                            <div class="transaction-info">
+                                <div class="transaction-desc">Despesas Operacionais</div>
+                                <div class="transaction-date">Ontem, 09:20</div>
+                            </div>
+                            <div class="transaction-amount despesa">
+                                - R$ 420,00
+                            </div>
+                        </div>
+                        
+                        <div class="transaction-item">
+                            <div class="transaction-icon receita">
+                                <i class="fas fa-arrow-up"></i>
+                            </div>
+                            <div class="transaction-info">
+                                <div class="transaction-desc">Venda Produtos Avulsos</div>
+                                <div class="transaction-date">2 dias atrás</div>
+                            </div>
+                            <div class="transaction-amount receita">
+                                + R$ 675,00
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="widget-card">
+                    <div class="widget-header">
+                        <h3>Alertas Importantes</h3>
+                        <a href="#" onclick="navegarPara('alertas')">Ver todos <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                    <div class="alerts-list" id="alertasImportantes">
+                        <div class="alert-item danger">
+                            <div class="alert-icon">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <div class="alert-content">
+                                <div class="alert-title">5 Contas Vencidas</div>
+                                <div class="alert-message">Contas a pagar precisam de atenção imediata</div>
+                            </div>
+                        </div>
+                        
+                        <div class="alert-item warning">
+                            <div class="alert-icon">
+                                <i class="fas fa-box"></i>
+                            </div>
+                            <div class="alert-content">
+                                <div class="alert-title">Estoque Baixo</div>
+                                <div class="alert-message">3 produtos abaixo do estoque mínimo</div>
+                            </div>
+                        </div>
+                        
+                        <div class="alert-item info">
+                            <div class="alert-icon">
+                                <i class="fas fa-hand-holding-usd"></i>
+                            </div>
+                            <div class="alert-content">
+                                <div class="alert-title">Recebimentos Pendentes</div>
+                                <div class="alert-message">12 recebimentos aguardando confirmação</div>
+                            </div>
+                        </div>
+                        
+                        <div class="alert-item warning">
+                            <div class="alert-icon">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <div class="alert-content">
+                                <div class="alert-title">Meta de Vendas</div>
+                                <div class="alert-message">75% da meta mensal atingida</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cestas Básicas Section -->
+        <section class="content-section" id="cestas">
+            <div class="section-header">
+                <div class="section-header-content">
+                    <div>
+                        <h2 class="section-title">Calculadora de Cestas Básicas</h2>
+                        <p class="section-subtitle">Sistema inteligente de cálculo de margem e precificação</p>
+                    </div>
+                    <div class="section-actions">
+                        <button class="btn btn-secondary" onclick="limparCalculadora()">
+                            <i class="fas fa-eraser"></i> Limpar Tudo
+                        </button>
+                        <button class="btn btn-primary" onclick="exportarOrcamento()">
+                            <i class="fas fa-file-pdf"></i> Exportar PDF
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab-button active" data-tab="calculadora">
+                    <i class="fas fa-calculator"></i> Calculadora
+                </button>
+                <button class="tab-button" data-tab="historico">
+                    <i class="fas fa-history"></i> Histórico
+                </button>
+            </div>
+            
+            <!-- Tab Content: Calculadora -->
+            <div class="tab-content active" id="tab-calculadora">
+                <div class="calculadora-container">
+                    <!-- Seção 1: Produtos Disponíveis -->
+                    <div class="calc-section">
+                        <div class="calc-section-header">
+                            <h3><i class="fas fa-box"></i> Produtos Disponíveis</h3>
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" placeholder="Buscar produto..." id="buscarProduto">
+                            </div>
+                        </div>
+                        <div class="produtos-lista" id="produtosDisponiveis">
+                            <div class="produto-item" data-produto="1">
+                                <div class="produto-info">
+                                    <div class="produto-nome">Arroz Tipo 1 - 5kg</div>
+                                    <div class="produto-marca">Tio João</div>
+                                </div>
+                                <span class="produto-preco">R$ 24,90</span>
+                                <button class="btn-adicionar" onclick="adicionarProduto(1)">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="produto-item" data-produto="2">
+                                <div class="produto-info">
+                                    <div class="produto-nome">Feijão Carioca - 1kg</div>
+                                    <div class="produto-marca">Camil</div>
+                                </div>
+                                <span class="produto-preco">R$ 8,50</span>
+                                <button class="btn-adicionar" onclick="adicionarProduto(2)">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="produto-item" data-produto="3">
+                                <div class="produto-info">
+                                    <div class="produto-nome">Óleo de Soja - 900ml</div>
+                                    <div class="produto-marca">Soya</div>
+                                </div>
+                                <span class="produto-preco">R$ 6,90</span>
+                                <button class="btn-adicionar" onclick="adicionarProduto(3)">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="produto-item" data-produto="4">
+                                <div class="produto-info">
+                                    <div class="produto-nome">Açúcar Cristal - 1kg</div>
+                                    <div class="produto-marca">União</div>
+                                </div>
+                                <span class="produto-preco">R$ 5,20</span>
+                                <button class="btn-adicionar" onclick="adicionarProduto(4)">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="produto-item" data-produto="5">
+                                <div class="produto-info">
+                                    <div class="produto-nome">Café Torrado - 500g</div>
+                                    <div class="produto-marca">Pilão</div>
+                                </div>
+                                <span class="produto-preco">R$ 15,90</span>
+                                <button class="btn-adicionar" onclick="adicionarProduto(5)">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="produto-item" data-produto="6">
+                                <div class="produto-info">
+                                    <div class="produto-nome">Macarrão Espaguete - 500g</div>
+                                    <div class="produto-marca">Renata</div>
+                                </div>
+                                <span class="produto-preco">R$ 4,80</span>
+                                <button class="btn-adicionar" onclick="adicionarProduto(6)">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="produto-item" data-produto="7">
+                                <div class="produto-info">
+                                    <div class="produto-nome">Leite UHT - 1L</div>
+                                    <div class="produto-marca">Piracanjuba</div>
+                                </div>
+                                <span class="produto-preco">R$ 4,90</span>
+                                <button class="btn-adicionar" onclick="adicionarProduto(7)">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="produto-item" data-produto="8">
+                                <div class="produto-info">
+                                    <div class="produto-nome">Farinha de Trigo - 1kg</div>
+                                    <div class="produto-marca">Dona Benta</div>
+                                </div>
+                                <span class="produto-preco">R$ 5,50</span>
+                                <button class="btn-adicionar" onclick="adicionarProduto(8)">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Seção 2: Produtos Selecionados -->
+                    <div class="calc-section">
+                        <div class="calc-section-header">
+                            <h3><i class="fas fa-shopping-cart"></i> Produtos Selecionados</h3>
+                            <button class="btn-text" onclick="limparSelecao()">
+                                <i class="fas fa-trash"></i> Limpar
+                            </button>
+                        </div>
+                        <div class="produtos-lista" id="produtosSelecionados">
+                            <div class="empty-state">
+                                <i class="fas fa-shopping-basket"></i>
+                                <p>Adicione produtos para começar o cálculo</p>
+                            </div>
+                        </div>
+                        <div class="calc-field total" style="margin-top: 15px;">
+                            <label>Total dos Produtos:</label>
+                            <span class="value" id="totalProdutos">R$ 0,00</span>
+                        </div>
+                    </div>
+
+                    <!-- Seção 3: Cálculo de Margem -->
+                    <div class="calc-section">
+                        <div class="calc-section-header">
+                            <h3><i class="fas fa-percentage"></i> Cálculo de Margem</h3>
+                            <button class="btn-text" onclick="resetarPercentuais()">
+                                <i class="fas fa-undo"></i> Padrão
+                            </button>
+                        </div>
+                        
+                        <div class="calc-fields">
+                            <div class="calc-field">
+                                <label>Custo Base:</label>
+                                <span class="value" id="custoBase">R$ 0,00</span>
+                            </div>
+                            
+                            <div class="calc-field editable">
+                                <label>Impostos (%):</label>
+                                <input type="number" value="8" min="0" max="100" step="0.1" id="impostos" onchange="recalcular()">
+                            </div>
+                            
+                            <div class="calc-field editable">
+                                <label>Operacional (%):</label>
+                                <input type="number" value="12" min="0" max="100" step="0.1" id="operacional" onchange="recalcular()">
+                            </div>
+                            
+                            <div class="calc-field editable">
+                                <label>Comissão (%):</label>
+                                <input type="number" value="5" min="0" max="100" step="0.1" id="comissao" onchange="recalcular()">
+                            </div>
+                            
+                            <div class="calc-field editable">
+                                <label>Margem Desejada (%):</label>
+                                <input type="number" value="20" min="0" max="100" step="0.1" id="margem" onchange="recalcular()">
+                            </div>
+                            
+                            <div class="calc-field editable">
+                                <label>Custos Variáveis (%):</label>
+                                <input type="number" value="3" min="0" max="100" step="0.1" id="variaveis" onchange="recalcular()">
+                            </div>
+                            
+                            <div class="calc-separator"></div>
+                            
+                            <div class="calc-field total">
+                                <label>Custo Total:</label>
+                                <span class="value" id="custoTotal">R$ 0,00</span>
+                            </div>
+                        </div>
+                        
+                        <div class="resultado-final">
+                            <p>Preço de Venda Sugerido</p>
+                            <div class="preco-venda" id="precoVenda">R$ 0,00</div>
+                            <div class="resultado-detalhes">
+                                <div>
+                                    <span>Lucro:</span>
+                                    <strong id="lucroValor">R$ 0,00</strong>
+                                </div>
+                                <div>
+                                    <span>Markup:</span>
+                                    <strong id="markupValor">0%</strong>
+                                </div>
+                                <div>
+                                    <span>ROI:</span>
+                                    <strong id="roiValor">0%</strong>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="calc-actions">
+                            <button class="btn btn-success" onclick="abrirModalSalvarCesta()">
+                                <i class="fas fa-save"></i> Salvar Cesta
+                            </button>
+                            <button class="btn btn-primary" onclick="exportarOrcamento()">
+                                <i class="fas fa-file-pdf"></i> Gerar Orçamento
+                            </button>
+                            <button class="btn btn-secondary" onclick="duplicarCesta()">
+                                <i class="fas fa-copy"></i> Duplicar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tab Content: Histórico -->
+            <div class="tab-content" id="tab-historico">
+                <div class="widget-card">
+                    <div class="widget-header">
+                        <h3>Cestas Salvas Recentemente</h3>
+                        <span class="text-muted">Últimas configurações</span>
+                    </div>
+                    <div id="historicoList">
+                        <div class="transaction-item">
+                            <div class="transaction-icon primary">
+                                <i class="fas fa-shopping-basket"></i>
+                            </div>
+                            <div class="transaction-info">
+                                <div class="transaction-desc">Cesta Básica Econômica</div>
+                                <div class="transaction-date">Criada em 20/09/2024</div>
+                            </div>
+                            <div class="transaction-amount success">
+                                R$ 89,90
+                            </div>
+                        </div>
+                        
+                        <div class="transaction-item">
+                            <div class="transaction-icon primary">
+                                <i class="fas fa-shopping-basket"></i>
+                            </div>
+                            <div class="transaction-info">
+                                <div class="transaction-desc">Cesta Premium Familiar</div>
+                                <div class="transaction-date">Criada em 19/09/2024</div>
+                            </div>
+                            <div class="transaction-amount success">
+                                R$ 149,90
+                            </div>
+                        </div>
+                        
+                        <div class="transaction-item">
+                            <div class="transaction-icon primary">
+                                <i class="fas fa-shopping-basket"></i>
+                            </div>
+                            <div class="transaction-info">
+                                <div class="transaction-desc">Cesta Corporativa</div>
+                                <div class="transaction-date">Criada em 18/09/2024</div>
+                            </div>
+                            <div class="transaction-amount success">
+                                R$ 199,90
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Outras seções (placeholder para não tornar o arquivo muito longo) -->
+        <section class="content-section" id="empresas">
+            <div class="section-header">
+                <div class="section-header-content">
+                    <div>
+                        <h2 class="section-title">Empresas do Grupo</h2>
+                        <p class="section-subtitle">Gestão das empresas do Grupo Conquista & Metha</p>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center" style="padding: 60px;">
+                <i class="fas fa-building" style="font-size: 48px; color: var(--cor-texto-claro); margin-bottom: 20px;"></i>
+                <h3>Seção em Desenvolvimento</h3>
+                <p class="text-muted">Esta funcionalidade será implementada em breve.</p>
+            </div>
+        </section>
+
+        <section class="content-section" id="contas-pagar">
+            <div class="section-header">
+                <div class="section-header-content">
+                    <div>
+                        <h2 class="section-title">Contas a Pagar</h2>
+                        <p class="section-subtitle">Gestão de pagamentos e obrigações</p>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center" style="padding: 60px;">
+                <i class="fas fa-file-invoice-dollar" style="font-size: 48px; color: var(--cor-texto-claro); margin-bottom: 20px;"></i>
+                <h3>Seção em Desenvolvimento</h3>
+                <p class="text-muted">Esta funcionalidade será implementada em breve.</p>
+            </div>
+        </section>
+
+        <section class="content-section" id="contas-receber">
+            <div class="section-header">
+                <div class="section-header-content">
+                    <div>
+                        <h2 class="section-title">Contas a Receber</h2>
+                        <p class="section-subtitle">Gestão de recebimentos e vendas</p>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center" style="padding: 60px;">
+                <i class="fas fa-hand-holding-usd" style="font-size: 48px; color: var(--cor-texto-claro); margin-bottom: 20px;"></i>
+                <h3>Seção em Desenvolvimento</h3>
+                <p class="text-muted">Esta funcionalidade será implementada em breve.</p>
+            </div>
+        </section>
+
+        <section class="content-section" id="relatorios">
+            <div class="section-header">
+                <div class="section-header-content">
+                    <div>
+                        <h2 class="section-title">Relatórios</h2>
+                        <p class="section-subtitle">Análises e demonstrativos financeiros</p>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center" style="padding: 60px;">
+                <i class="fas fa-file-alt" style="font-size: 48px; color: var(--cor-texto-claro); margin-bottom: 20px;"></i>
+                <h3>Seção em Desenvolvimento</h3>
+                <p class="text-muted">Esta funcionalidade será implementada em breve.</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal Salvar Cesta -->
+    <div class="modal" id="modalSalvarCesta">
+        <div class="modal-overlay" onclick="fecharModal('modalSalvarCesta')"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Salvar Configuração da Cesta</h3>
+                <button class="modal-close" onclick="fecharModal('modalSalvarCesta')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Nome da Cesta *</label>
+                    <input type="text" class="form-input" id="nomeCesta" placeholder="Ex: Cesta Básica Econômica">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Descrição</label>
+                    <textarea class="form-input" id="descricaoCesta" rows="3" placeholder="Descrição da composição e características"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Categoria</label>
+                        <select class="form-input" id="categoriaCesta">
+                            <option value="economica">Econômica</option>
+                            <option value="padrao" selected>Padrão</option>
+                            <option value="premium">Premium</option>
+                            <option value="personalizada">Personalizada</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Validade (dias)</label>
+                        <input type="number" class="form-input" id="validadeCesta" value="30" min="1">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="fecharModal('modalSalvarCesta')">Cancelar</button>
+                <button class="btn btn-primary" onclick="salvarCesta()">
+                    <i class="fas fa-save"></i> Salvar Cesta
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer"></div>
+
+    <script>
+        // SISTEMA FINANCEIRO - JAVASCRIPT PRINCIPAL
+        
+        // Variáveis globais
+        let produtosSelecionados = new Map();
+        let sidebarAberto = true;
+        
+        // Produtos disponíveis
+        const produtos = {
+            1: { nome: 'Arroz Tipo 1 - 5kg', marca: 'Tio João', preco: 24.90 },
+            2: { nome: 'Feijão Carioca - 1kg', marca: 'Camil', preco: 8.50 },
+            3: { nome: 'Óleo de Soja - 900ml', marca: 'Soya', preco: 6.90 },
+            4: { nome: 'Açúcar Cristal - 1kg', marca: 'União', preco: 5.20 },
+            5: { nome: 'Café Torrado - 500g', marca: 'Pilão', preco: 15.90 },
+            6: { nome: 'Macarrão Espaguete - 500g', marca: 'Renata', preco: 4.80 },
+            7: { nome: 'Leite UHT - 1L', marca: 'Piracanjuba', preco: 4.90 },
+            8: { nome: 'Farinha de Trigo - 1kg', marca: 'Dona Benta', preco: 5.50 }
+        };
+
+        // Funções de inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Sistema Financeiro - Grupo Conquista & Metha v1.0');
+            
+            // Ocultar loading após 2 segundos
+            setTimeout(() => {
+                const loadingScreen = document.getElementById('loadingScreen');
+                if (loadingScreen) {
+                    loadingScreen.classList.add('hidden');
+                }
+                
+                // Mostrar toast de boas-vindas
+                setTimeout(() => {
+                    showToast('Sistema carregado com sucesso! Bem-vindo!', 'success');
+                }, 500);
+            }, 2000);
+            
+            // Inicializar componentes
+            initEventListeners();
+            atualizarNotificationBadge();
+        });
+
+        // Event Listeners
+        function initEventListeners() {
+            // Menu toggle
+            const menuToggle = document.getElementById('menuToggle');
+            if (menuToggle) {
+                menuToggle.addEventListener('click', toggleSidebar);
+            }
+            
+            // Navegação
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const section = this.getAttribute('data-section');
+                    if (section) {
+                        navegarPara(section);
+                    }
+                });
+            });
+            
+            // Tabs
+            const tabButtons = document.querySelectorAll('.tab-button');
+            tabButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    switchTab(this.getAttribute('data-tab'));
+                });
+            });
+            
+            // Busca de produtos
+            const buscarProduto = document.getElementById('buscarProduto');
+            if (buscarProduto) {
+                buscarProduto.addEventListener('input', function() {
+                    filtrarProdutos(this.value);
+                });
+            }
+            
+            // Fechar modal ao clicar no overlay
+            document.querySelectorAll('.modal-overlay').forEach(overlay => {
+                overlay.addEventListener('click', function() {
+                    const modal = this.closest('.modal');
+                    if (modal) {
+                        fecharModal(modal.id);
+                    }
+                });
+            });
+        }
+
+        // Funções de navegação
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            
+            if (sidebar && mainContent) {
+                sidebar.classList.toggle('sidebar-hidden');
+                mainContent.classList.toggle('full-width');
+                sidebarAberto = !sidebar.classList.contains('sidebar-hidden');
+            }
+        }
+
+        function navegarPara(sectionId) {
+            // Ocultar todas as seções
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Mostrar seção alvo
+            const targetSection = document.getElementById(sectionId);
+            if (targetSection) {
+                targetSection.classList.add('active');
+                
+                // Atualizar menu ativo
+                document.querySelectorAll('.nav-item').forEach(item => {
+                    item.classList.remove('active');
+                    if (item.getAttribute('data-section') === sectionId) {
+                        item.classList.add('active');
+                    }
+                });
+                
+                // Fechar sidebar em mobile
+                if (window.innerWidth <= 768) {
+                    toggleSidebar();
+                }
+                
+                showToast(`Navegando para ${getSectionName(sectionId)}`, 'info');
+            }
+        }
+
+        function getSectionName(sectionId) {
+            const names = {
+                'dashboard': 'Dashboard',
+                'cestas': 'Cestas Básicas',
+                'empresas': 'Empresas',
+                'contas-pagar': 'Contas a Pagar',
+                'contas-receber': 'Contas a Receber',
+                'relatorios': 'Relatórios'
+            };
+            return names[sectionId] || sectionId;
+        }
+
+        function switchTab(tabName) {
+            // Atualizar botões
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Ativar tab
+            const activeButton = document.querySelector(`[data-tab="${tabName}"]`);
+            const activeContent = document.getElementById(`tab-${tabName}`);
+            
+            if (activeButton) activeButton.classList.add('active');
+            if (activeContent) activeContent.classList.add('active');
+        }
+
+        // Funções da calculadora
+        function adicionarProduto(produtoId) {
+            const produto = produtos[produtoId];
+            if (!produto) return;
+            
+            if (produtosSelecionados.has(produtoId)) {
+                const item = produtosSelecionados.get(produtoId);
+                item.quantidade++;
+            } else {
+                produtosSelecionados.set(produtoId, {
+                    ...produto,
+                    quantidade: 1,
+                    id: produtoId
+                });
+            }
+            
+            atualizarProdutosSelecionados();
+            recalcular();
+            showToast(`${produto.nome} adicionado à cesta!`, 'success');
+        }
+
+        function removerProduto(produtoId) {
+            const produto = produtosSelecionados.get(produtoId);
+            if (produto) {
+                produtosSelecionados.delete(produtoId);
+                atualizarProdutosSelecionados();
+                recalcular();
+                showToast(`${produto.nome} removido da cesta`, 'info');
+            }
+        }
+
+        function atualizarQuantidade(produtoId, quantidade) {
+            quantidade = parseInt(quantidade);
+            if (quantidade <= 0) {
+                removerProduto(produtoId);
+                return;
+            }
+            
+            const item = produtosSelecionados.get(produtoId);
+            if (item) {
+                item.quantidade = quantidade;
+                atualizarProdutosSelecionados();
+                recalcular();
+            }
+        }
+
+        function atualizarProdutosSelecionados() {
+            const container = document.getElementById('produtosSelecionados');
+            if (!container) return;
+            
+            if (produtosSelecionados.size === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-shopping-basket"></i>
+                        <p>Adicione produtos para começar o cálculo</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '';
+            produtosSelecionados.forEach((item, id) => {
+                const subtotal = item.preco * item.quantidade;
+                html += `
+                    <div class="produto-selecionado">
+                        <div>
+                            <div style="font-weight: 600;">${item.nome}</div>
+                            <div style="font-size: 12px; color: #666;">
+                                ${item.marca} • ${formatMoeda(item.preco)} × ${item.quantidade}
+                            </div>
+                            <div style="color: var(--cor-sucesso); font-weight: 600;">
+                                Subtotal: ${formatMoeda(subtotal)}
+                            </div>
+                        </div>
+                        <div class="quantidade-control">
+                            <button onclick="diminuirQuantidade(${id})" 
+                                    style="padding: 4px 8px; border: 1px solid #ddd; border-radius: 4px; background: white; cursor: pointer;">
+                                <i class="fas fa-minus"></i>
+                            </button>
+                            <input type="number" 
+                                   class="quantidade-input" 
+                                   value="${item.quantidade}" 
+                                   min="1" 
+                                   onchange="atualizarQuantidade(${id}, this.value)">
+                            <button onclick="aumentarQuantidade(${id})"
+                                    style="padding: 4px 8px; border: 1px solid #ddd; border-radius: 4px; background: white; cursor: pointer;">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                            <button class="btn-remover" onclick="removerProduto(${id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+
+        function aumentarQuantidade(produtoId) {
+            const item = produtosSelecionados.get(produtoId);
+            if (item) {
+                atualizarQuantidade(produtoId, item.quantidade + 1);
+            }
+        }
+
+        function diminuirQuantidade(produtoId) {
+            const item = produtosSelecionados.get(produtoId);
+            if (item) {
+                atualizarQuantidade(produtoId, item.quantidade - 1);
+            }
+        }
+
+        function recalcular() {
+            // Calcular custo base
+            let custoBase = 0;
+            produtosSelecionados.forEach(item => {
+                custoBase += item.preco * item.quantidade;
+            });
+            
+            // Obter percentuais
+            const impostos = parseFloat(document.getElementById('impostos')?.value) || 0;
+            const operacional = parseFloat(document.getElementById('operacional')?.value) || 0;
+            const comissao = parseFloat(document.getElementById('comissao')?.value) || 0;
+            const margem = parseFloat(document.getElementById('margem')?.value) || 0;
+            const variaveis = parseFloat(document.getElementById('variaveis')?.value) || 0;
+            
+            // Calcular valores
+            const valorImpostos = custoBase * (impostos / 100);
+            const valorOperacional = custoBase * (operacional / 100);
+            const valorComissao = custoBase * (comissao / 100);
+            const valorVariaveis = custoBase * (variaveis / 100);
+            
+            const custoTotal = custoBase + valorImpostos + valorOperacional + valorComissao + valorVariaveis;
+            const precoVenda = custoTotal / (1 - (margem / 100));
+            const lucro = precoVenda - custoTotal;
+            const markup = custoBase > 0 ? ((precoVenda / custoBase) - 1) * 100 : 0;
+            const roi = custoTotal > 0 ? (lucro / custoTotal) * 100 : 0;
+            
+            // Atualizar interface
+            atualizarElemento('totalProdutos', formatMoeda(custoBase));
+            atualizarElemento('custoBase', formatMoeda(custoBase));
+            atualizarElemento('custoTotal', formatMoeda(custoTotal));
+            atualizarElemento('precoVenda', formatMoeda(precoVenda));
+            atualizarElemento('lucroValor', formatMoeda(lucro));
+            atualizarElemento('markupValor', markup.toFixed(1) + '%');
+            atualizarElemento('roiValor', roi.toFixed(1) + '%');
+        }
+
+        function atualizarElemento(id, valor) {
+            const elemento = document.getElementById(id);
+            if (elemento) {
+                elemento.textContent = valor;
+            }
+        }
+
+        function limparSelecao() {
+            if (produtosSelecionados.size === 0) {
+                showToast('Nenhum produto para limpar', 'info');
+                return;
+            }
+            
+            if (confirm('Deseja realmente limpar todos os produtos selecionados?')) {
+                produtosSelecionados.clear();
+                atualizarProdutosSelecionados();
+                recalcular();
+                showToast('Seleção limpa!', 'success');
+            }
+        }
+
+        function resetarPercentuais() {
+            document.getElementById('impostos').value = 8;
+            document.getElementById('operacional').value = 12;
+            document.getElementById('comissao').value = 5;
+            document.getElementById('margem').value = 20;
+            document.getElementById('variaveis').value = 3;
+            recalcular();
+            showToast('Valores padrão restaurados', 'info');
+        }
+
+        function limparCalculadora() {
+            limparSelecao();
+            resetarPercentuais();
+            showToast('Calculadora resetada!', 'success');
+        }
+
+        function filtrarProdutos(termo) {
+            const items = document.querySelectorAll('.produto-item');
+            const termoLower = termo.toLowerCase();
+            
+            items.forEach(item => {
+                const nome = item.querySelector('.produto-nome').textContent.toLowerCase();
+                const marca = item.querySelector('.produto-marca').textContent.toLowerCase();
+                
+                if (nome.includes(termoLower) || marca.includes(termoLower)) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        // Funções de modal
+        function abrirModalSalvarCesta() {
+            if (produtosSelecionados.size === 0) {
+                showToast('Adicione produtos antes de salvar a cesta', 'error');
+                return;
+            }
+            
+            const modal = document.getElementById('modalSalvarCesta');
+            if (modal) {
+                modal.classList.add('active');
+            }
+        }
+
+        function fecharModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.remove('active');
+            }
+        }
+
+        function salvarCesta() {
+            const nome = document.getElementById('nomeCesta').value.trim();
+            if (!nome) {
+                showToast('Por favor, insira um nome para a cesta', 'error');
+                document.getElementById('nomeCesta').focus();
+                return;
+            }
+            
+            // Simular salvamento
+            const dadosCesta = {
+                nome: nome,
+                produtos: Array.from(produtosSelecionados.values()),
+                configuracao: {
+                    impostos: document.getElementById('impostos').value,
+                    operacional: document.getElementById('operacional').value,
+                    comissao: document.getElementById('comissao').value,
+                    margem: document.getElementById('margem').value,
+                    variaveis: document.getElementById('variaveis').value
+                },
+                dataCriacao: new Date().toISOString()
+            };
+            
+            console.log('Cesta salva:', dadosCesta);
+            
+            // Limpar formulário
+            document.getElementById('nomeCesta').value = '';
+            document.getElementById('descricaoCesta').value = '';
+            
+            fecharModal('modalSalvarCesta');
+            showToast(`Cesta "${nome}" salva com sucesso!`, 'success');
+        }
+
+        // Outras funções
+        function exportarOrcamento() {
+            if (produtosSelecionados.size === 0) {
+                showToast('Adicione produtos antes de exportar', 'error');
+                return;
+            }
+            
+            showToast('Orçamento exportado com sucesso!', 'success');
+        }
+
+        function duplicarCesta() {
+            if (produtosSelecionados.size === 0) {
+                showToast('Adicione produtos antes de duplicar', 'error');
+                return;
+            }
+            
+            showToast('Cesta duplicada! Faça as alterações necessárias.', 'info');
+        }
+
+        function atualizarDashboard() {
+            showToast('Dashboard atualizado!', 'success');
+        }
+
+        function atualizarNotificationBadge() {
+            const badge = document.getElementById('notificationBadge');
+            if (badge) {
+                badge.textContent = '3';
+                badge.classList.add('active');
+            }
+        }
+
+        // Sistema de toast
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+            
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            const icon = {
+                success: 'check-circle',
+                error: 'times-circle',
+                warning: 'exclamation-triangle',
+                info: 'info-circle'
+            }[type];
+            
+            toast.innerHTML = `
+                <i class="fas fa-${icon}"></i>
+                <span>${message}</span>
+            `;
+            
+            container.appendChild(toast);
+            
+            // Remover após 4 segundos
+            setTimeout(() => {
+                toast.style.animation = 'slideUp 0.3s ease reverse';
+                setTimeout(() => {
+                    if (toast.parentNode) {
+                        toast.parentNode.removeChild(toast);
+                    }
+                }, 300);
+            }, 4000);
+        }
+
+        // Utilitários
+        function formatMoeda(valor) {
+            return new Intl.NumberFormat('pt-BR', {
+                style: 'currency',
+                currency: 'BRL'
+            }).format(valor || 0);
+        }
+
+        // Responsividade
+        window.addEventListener('resize', function() {
+            if (window.innerWidth > 768) {
+                const sidebar = document.getElementById('sidebar');
+                const mainContent = document.getElementById('mainContent');
+                if (sidebar && mainContent) {
+                    sidebar.classList.remove('sidebar-hidden');
+                    mainContent.classList.remove('full-width');
+                }
+            }
+        });
+
+        // Prevenir perda de dados
+        window.addEventListener('beforeunload', function(e) {
+            if (produtosSelecionados.size > 0) {
+                e.preventDefault();
+                e.returnValue = 'Você tem produtos selecionados. Deseja realmente sair?';
+            }
+        });
+    </script>
+</body>
+</html>

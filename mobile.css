@@ -1,0 +1,39 @@
+/* Mobile Responsivo */
+@media screen and (max-width: 768px) {
+    .header {
+        height: 60px;
+    }
+    
+    .sidebar {
+        top: 60px;
+        width: 100%;
+        transform: translateX(-100%);
+    }
+    
+    .sidebar.active {
+        transform: translateX(0);
+    }
+    
+    .main-content {
+        margin-left: 0;
+        margin-top: 60px;
+    }
+    
+    .section-header-content {
+        flex-direction: column;
+        gap: 15px;
+        align-items: flex-start;
+    }
+    
+    .kpi-row {
+        grid-template-columns: 1fr;
+    }
+    
+    .charts-row {
+        grid-template-columns: 1fr;
+    }
+    
+    .widgets-row {
+        grid-template-columns: 1fr;
+    }
+}
